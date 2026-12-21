@@ -1,0 +1,27 @@
+name: Monitoramento continuo de drift
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"   # toda segunda-feira, 09:00 UTC
+  workflow_dispatch:
+
+jobs:
+  drift-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Run rolling-window drift audit
+        run: PYTHONPATH=. python -m src.monitoring.continuous
+      - name: Upload drift history
+        uses: actions/upload-artifact@v4
+        with:
+          name: drift-history
+          path: artifacts/drift_history.jsonl
+          if-no-files-found: ignore

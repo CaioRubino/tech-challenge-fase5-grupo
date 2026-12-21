@@ -24,6 +24,15 @@ class Settings(BaseSettings):
     MIN_RECALL: float = 0.65
     MIN_MARGIN_OVER_BASELINE: float = 0.03
 
+    # Tolerancia de degradacao Validacao -> Teste OOT (alerta, nao bloqueia o registro)
+    MAX_OOT_PR_AUC_DROP: float = 0.15
+    MAX_OOT_ROC_AUC_DROP: float = 0.10
+    MAX_OOT_RECALL_DROP: float = 0.20
+
+    # Monitoramento continuo (janela movel sobre o log de inferencias)
+    MONITOR_MIN_RECORDS: int = 30
+    MONITOR_WINDOW_SIZE: int = 200
+
     # Drift Thresholds (PSI - Aula 03)
     PSI_MODERATE_THRESHOLD: float = 0.10
     PSI_SEVERE_THRESHOLD: float = 0.25

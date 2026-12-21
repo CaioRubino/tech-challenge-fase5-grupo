@@ -65,5 +65,36 @@
     "fp": 87,
     "fn": 50,
     "tp": 70
+  },
+  "oot_degradation": {
+    "status": "ALERTA_DEGRADACAO_OOT",
+    "degraded_metrics": [
+      "pr_auc",
+      "roc_auc",
+      "recall"
+    ],
+    "checks": {
+      "pr_auc": {
+        "val": 0.499,
+        "oot": 0.2298,
+        "drop": 0.2692,
+        "max_drop": 0.15,
+        "within_tolerance": false
+      },
+      "roc_auc": {
+        "val": 0.8189,
+        "oot": 0.5487,
+        "drop": 0.2702,
+        "max_drop": 0.1,
+        "within_tolerance": false
+      },
+      "recall": {
+        "val": 0.7833,
+        "oot": 0.4622,
+        "drop": 0.3211,
+        "max_drop": 0.2,
+        "within_tolerance": false
+      }
+    }
   }
 }
