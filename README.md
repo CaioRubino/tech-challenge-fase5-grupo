@@ -127,3 +127,9 @@ O endpoint exige autenticação e retorna a classe com o corte padrão de 0,5, e
 ![Teste do endpoint](docs/evidencias/02-teste-endpoint.png)
 ![Versões do modelo](docs/evidencias/03-versoes-modelo.png)
 ![Modelo com 23 variáveis](docs/evidencias/04-modelo-23-variaveis.png)
+
+## 4. Atualização pós-feedback da avaliação
+
+- **Queda Validação → OOT:** investigada em [`docs/analise_oot.md`](docs/analise_oot.md) (`python -m src.pipeline.oot_analysis`). O Quality Gate agora registra `oot_degradation` com tolerâncias configuráveis.
+- **Modularização:** `train.py` dividido em `fit_and_evaluate`, `select_champion`, `build_gate_report` e `save_champion_bundle`; inferência compartilhada (API, Streamlit, testes e monitoramento) em `src/serving/inference.py`.
+- **Monitoramento contínuo:** `src/monitoring/continuous.py` audita uma janela móvel do log de inferências contra a base de referência e acumula `artifacts/drift_history.jsonl`. Disponível via `GET /monitoring/drift`, via `python -m src.monitoring.continuous` e agendado semanalmente em `.github/workflows/drift-monitor.yml`.

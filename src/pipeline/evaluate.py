@@ -103,6 +103,30 @@ def evaluate_quality_gate(
     return approved, checks
 
 
+def evaluate_oot_degradation(val_metrics: ModelMetrics, oot_metrics: ModelMetrics) -> Dict[str, dict]:
+    """
+    Compara validacao (2023->2024) com teste out-of-time (2024->2025).
+    Nao bloqueia o registro (o OOT sofre domain shift conhecido), mas deixa a
+    degradacao explicita e auditavel no relatorio do Quality Gate.
+    """
+    def _drop(name: str, limit: float) -> dict:
+        v, o = getattr(val_metrics, name), getattr(oot_metrics, name)
+        drop = round(v - o, 4)
+        return {"val": v, "oot": o, "drop": drop, "max_drop": limit, "within_tolerance": drop <= limit}
+
+    checks = {
+        "pr_auc": _drop("pr_auc", settings.MAX_OOT_PR_AUC_DROP),
+        "roc_auc": _drop("roc_auc", settings.MAX_OOT_ROC_AUC_DROP),
+        "recall": _drop("recall", settings.MAX_OOT_RECALL_DROP),
+    }
+    degraded = [k for k, c in checks.items() if not c["within_tolerance"]]
+    return {
+        "status": "ALERTA_DEGRADACAO_OOT" if degraded else "OK",
+        "degraded_metrics": degraded,
+        "checks": checks,
+    }
+
+
 def save_quality_gate_report(report: dict, path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
