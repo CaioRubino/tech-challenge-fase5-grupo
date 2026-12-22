@@ -18,8 +18,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
       - name: Run rolling-window drift audit
-        run: PYTHONPATH=. python -m src.monitoring.continuous
+        run: PYTHONPATH=. python -m src.monitoring.continuous --fail-on-retrain
+      # Se o status for RETREINAR o passo acima falha: o job fica vermelho e o GitHub envia o alerta por e-mail
       - name: Upload drift history
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: drift-history

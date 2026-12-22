@@ -33,7 +33,7 @@ A construção desta solução apoia-se na evolução progressiva ao longo das f
 - **Fase 2 — Pipelines e dados educacionais:** amadurecimento de fluxos de processamento e avaliação em contexto educacional (`pipeline-hibrido-alfabetizacao-brasil`).
 - **Fase 3 — Machine Learning e MLOps:** consolidação de práticas de treino, avaliação, registo e operacionalização de modelos.
 - **Fase 4 — Deep Learning and NLP:** aprofundamento em arquiteturas neurais e processamento de linguagem natural, ampliando a leitura de sinais complexos e não lineares.
-- **Fase 5 — MLOps Longitudinal na Passos Mágicos (PEDE 2022–2025):** aplicação de desenho *anti-leakage* ($t \rightarrow t+1$), validação *out-of-time*, explicabilidade local por estudante (**SHAP**), calibração probabilística (*Isotonic Regression* e *Platt Scaling* com *Reliability Diagram*), análise de *drift* (KS e PSI), governação com *MLflow Registry* e *Quality Gate*, serviço em *FastAPI*, visualização interativa de 4 abas em *Streamlit* (*Human-in-the-Loop*) e automação de qualidade (**17 testes automatizados**).
+- **Fase 5 — MLOps Longitudinal na Passos Mágicos (PEDE 2022–2025):** aplicação de desenho *anti-leakage* ($t \rightarrow t+1$), validação *out-of-time*, explicabilidade local por estudante (**SHAP**), calibração probabilística (*Isotonic Regression* e *Platt Scaling* com *Reliability Diagram*), análise de *drift* (KS e PSI), governação com *MLflow Registry* e *Quality Gate*, serviço em *FastAPI*, visualização interativa de 4 abas em *Streamlit* (*Human-in-the-Loop*) e automação de qualidade (**19 testes automatizados**).
 
 ---
 
@@ -48,13 +48,17 @@ A construção desta solução apoia-se na evolução progressiva ao longo das f
 - `src/api/`: API REST tipada em FastAPI (`/health`, `/predict`, `/monitoring/drift`) com contratos Pydantic e auditoria de inferências.
 - `src/app/`: interface interativa em Streamlit (`streamlit_app.py`), módulo de explicabilidade local (`xai_local.py`) e diagnóstico de calibração (`calibration_diag.py`).
 - `src/monitoring/` & `src/pipeline/`: detector de *drift* (`drift_detector.py`), monitoramento contínuo (`continuous.py`) e pipeline ML (`data_validation.py`, `features.py`, `train.py`, `evaluate.py`, `oot_analysis.py`, `register.py`).
-- `tests/`: suíte de **17 testes automatizados** com `Pytest` (`test_features.py`, `test_input_validation.py`, `test_model_quality_gate.py`, `test_xai_and_calibration.py`, `test_oot_and_monitoring.py`).
+- `tests/`: suíte de **19 testes automatizados** com `Pytest` (`test_features.py`, `test_input_validation.py`, `test_model_quality_gate.py`, `test_xai_and_calibration.py`, `test_oot_and_monitoring.py`).
 
 ---
 
 ## Arquitetura da Solução
 
 O pipeline vai do dado bruto até a decisão humana, passando por um Quality Gate antes do registro do modelo:
+
+![Arquitetura da solução](docs/arquitetura.png)
+
+Versão em texto do mesmo fluxo:
 
 ```
         [ Base PEDE (Excel, ciclos 2022-2025) ]
@@ -98,7 +102,7 @@ O pipeline vai do dado bruto até a decisão humana, passando por um Quality Gat
 
 ## 3. Como Executar Localmente
 
-### Ambiente, Lint e Suíte de 17 Testes
+### Ambiente, Lint e Suíte de 19 Testes
 
 ```bash
 python -m venv .venv
