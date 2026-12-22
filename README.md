@@ -13,7 +13,7 @@ Ao longo da construção, cada camada técnica respondeu a um desafio concreto d
 1. **Respeitar o tempo sem vazar o futuro:** os splits cronológicos (`2022→2023`, `2023→2024` e teste OOT `2024→2025`) e as 23 features garantem que o treino não "espie" o futuro nem estatísticas globais.
 2. **Priorizar quem não pode ficar para trás:** como deixar de apoiar um estudante em risco tem custo assimétrico, o *Quality Gate* avalia *PR-AUC*, *ROC-AUC* e *Recall* com limiar calibrado via *F2-Score* (`0.38`) frente ao *baseline* heurístico.
 3. **Explicar cada caso e auditar a confiança das probabilidades:** o módulo SHAP local (`xai_local.py`) mostra o que puxa o risco para cima ou para baixo em uma simulação específica, enquanto `calibration_diag.py` compara probabilidade bruta, *Isotonic* e *Platt scaling* (*Brier Score* e *Reliability Diagram*) fora da amostra.
-4. **Enxergar quando o mundo muda:** quando a reestruturação metodológica de 2025 altera a distribuição das variáveis (*domain shift*), o monitoramento de *drift* (**PSI** e **KS**) sinaliza a mudança, sob demanda, para que a equipe decida sobre o retreinamento em vez de deixar o modelo operar "no escuro".
+4. **Enxergar quando o mundo muda:** quando a reestruturação metodológica de 2025 altera a distribuição das variáveis (*domain shift*), o monitoramento de *drift* (**PSI** e **KS**) sinaliza a mudança de forma contínua (janela móvel sobre o log de inferências e histórico de auditorias), para que a equipe decida sobre o retreinamento em vez de deixar o modelo operar "no escuro".
 
 ---
 
@@ -33,21 +33,22 @@ A construção desta solução apoia-se na evolução progressiva ao longo das f
 - **Fase 2 — Pipelines e dados educacionais:** amadurecimento de fluxos de processamento e avaliação em contexto educacional (`pipeline-hibrido-alfabetizacao-brasil`).
 - **Fase 3 — Machine Learning e MLOps:** consolidação de práticas de treino, avaliação, registo e operacionalização de modelos.
 - **Fase 4 — Deep Learning and NLP:** aprofundamento em arquiteturas neurais e processamento de linguagem natural, ampliando a leitura de sinais complexos e não lineares.
-- **Fase 5 — MLOps Longitudinal na Passos Mágicos (PEDE 2022–2025):** aplicação de desenho *anti-leakage* ($t \rightarrow t+1$), validação *out-of-time*, explicabilidade local por estudante (**SHAP**), calibração probabilística (*Isotonic Regression* e *Platt Scaling* com *Reliability Diagram*), análise de *drift* (KS e PSI), governação com *MLflow Registry* e *Quality Gate*, serviço em *FastAPI*, visualização interativa de 4 abas em *Streamlit* (*Human-in-the-Loop*) e automação de qualidade (**12 testes automatizados**).
+- **Fase 5 — MLOps Longitudinal na Passos Mágicos (PEDE 2022–2025):** aplicação de desenho *anti-leakage* ($t \rightarrow t+1$), validação *out-of-time*, explicabilidade local por estudante (**SHAP**), calibração probabilística (*Isotonic Regression* e *Platt Scaling* com *Reliability Diagram*), análise de *drift* (KS e PSI), governação com *MLflow Registry* e *Quality Gate*, serviço em *FastAPI*, visualização interativa de 4 abas em *Streamlit* (*Human-in-the-Loop*) e automação de qualidade (**17 testes automatizados**).
 
 ---
 
 ## 2. Estrutura do Repositório
 
-- `.github/workflows/`: integração contínua (`flake8` lint e suíte de testes automatizados).
+- `.github/workflows/`: integração contínua (`flake8` lint e testes automatizados) e auditoria semanal de *drift* (`drift-monitor.yml`).
 - `artifacts/`: modelo campeão (`champion_model.joblib` — `candidate_random_forest` v1.0.0, limiar F2 `0.38`), relatórios de *quality gate* e *drift*, e trilha de auditoria JSONL.
 - `data/raw/`, `data/processed/`, `data/reference/`: base bruta, splits temporais em Parquet (`train_2022_2023`, `val_2023_2024`, `test_2024_2025`) e base de referência para *drift*.
 - `docs/`: *Architecture*, *Data Card*, *Model Card* e *Monitoring Plan*.
+- `src/serving/`: inferência compartilhada (`inference.py`: carregamento do modelo campeão e montagem das features), reaproveitada por API, Streamlit, testes e monitoramento.
 - `notebooks/`: cadernos `01`, `02` e `03` (EDA/qualidade, features/experimentos e registry/quality gate/serving).
-- `src/api/`: API REST tipada em FastAPI (`/health`, `/predict`) com contratos Pydantic e auditoria de inferências.
+- `src/api/`: API REST tipada em FastAPI (`/health`, `/predict`, `/monitoring/drift`) com contratos Pydantic e auditoria de inferências.
 - `src/app/`: interface interativa em Streamlit (`streamlit_app.py`), módulo de explicabilidade local (`xai_local.py`) e diagnóstico de calibração (`calibration_diag.py`).
-- `src/monitoring/` & `src/pipeline/`: detector de *drift* (`drift_detector.py`) e pipeline ML (`data_validation.py`, `features.py`, `train.py`, `evaluate.py`, `register.py`).
-- `tests/`: suíte de **12 testes automatizados** com `Pytest` (`test_features.py`, `test_input_validation.py`, `test_model_quality_gate.py`, `test_xai_and_calibration.py`).
+- `src/monitoring/` & `src/pipeline/`: detector de *drift* (`drift_detector.py`), monitoramento contínuo (`continuous.py`) e pipeline ML (`data_validation.py`, `features.py`, `train.py`, `evaluate.py`, `oot_analysis.py`, `register.py`).
+- `tests/`: suíte de **17 testes automatizados** com `Pytest` (`test_features.py`, `test_input_validation.py`, `test_model_quality_gate.py`, `test_xai_and_calibration.py`, `test_oot_and_monitoring.py`).
 
 ---
 
@@ -86,7 +87,7 @@ O pipeline vai do dado bruto até a decisão humana, passando por um Quality Gat
                     |                                       |
                     |                                       v
                     |                   [ Auditoria de Drift: PSI + KS ]
-                    |                       (sob demanda, vs. base de referência)
+                    |                       (janela móvel + histórico, vs. referência)
                     |                                       |
                     +-------------------+-------------------+
                                         v
@@ -97,7 +98,7 @@ O pipeline vai do dado bruto até a decisão humana, passando por um Quality Gat
 
 ## 3. Como Executar Localmente
 
-### Ambiente, Lint e Suíte de 12 Testes
+### Ambiente, Lint e Suíte de 17 Testes
 
 ```bash
 python -m venv .venv
