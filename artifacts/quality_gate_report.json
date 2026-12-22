@@ -75,23 +75,23 @@
     ],
     "checks": {
       "pr_auc": {
-        "val": 0.499,
-        "oot": 0.2298,
-        "drop": 0.2692,
+        "val": 0.4992,
+        "oot": 0.2296,
+        "drop": 0.2696,
         "max_drop": 0.15,
         "within_tolerance": false
       },
       "roc_auc": {
-        "val": 0.8189,
-        "oot": 0.5487,
-        "drop": 0.2702,
+        "val": 0.8188,
+        "oot": 0.5484,
+        "drop": 0.2704,
         "max_drop": 0.1,
         "within_tolerance": false
       },
       "recall": {
         "val": 0.7833,
-        "oot": 0.4622,
-        "drop": 0.3211,
+        "oot": 0.4538,
+        "drop": 0.3295,
         "max_drop": 0.2,
         "within_tolerance": false
       }

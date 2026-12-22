@@ -57,3 +57,15 @@ def test_continuous_monitoring_writes_history(tmp_path):
     assert out["status"] in {"OK", "RETREINAR"}
     assert out["records_in_window"] == 40
     assert len(continuous.read_history(hist)) == 1
+
+
+def test_summarize_operations_reports_volume_and_latency():
+    recs = [{"output": {"latency_ms": float(v)}} for v in range(1, 101)]
+    ops = continuous.summarize_operations(recs)
+    assert ops["volume"] == 100
+    assert ops["latency_ms_p95"] >= ops["latency_ms_p50"]
+    assert ops["latency_ms_max"] == 100.0
+
+
+def test_summarize_operations_without_latency():
+    assert continuous.summarize_operations([{"output": {}}])["latency_ms_p95"] is None
